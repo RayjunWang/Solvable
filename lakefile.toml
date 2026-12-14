@@ -1,0 +1,29 @@
+name = "solvable_hyperfinite"
+version = "0.1.0"
+defaultTargets = ["SolvableHyperfinite"]
+
+# Match the style settings used by the single-file exporter.
+[leanOptions]
+linter.style.haveILetI = false
+linter.unnecessarySeqFocus = false
+linter.unnecessarySimpa = false
+linter.unusedSectionVars = false
+linter.unusedSimpArgs = false
+linter.unusedVariables = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "Definitions"
+
+[[lean_lib]]
+name = "MetabelianProof"
+
+[[lean_lib]]
+name = "SolvableProof"
+
+[[lean_lib]]
+name = "SolvableHyperfinite"
