@@ -1,0 +1,39 @@
+name: Lean
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build the Lean project
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "true"
+          build: "true"
+
+      - name: Check the theorem and audit its axioms
+        shell: bash
+        run: |
+          lake env lean Check.lean | tee "$RUNNER_TEMP/axioms.log"
+          for theorem in solvableOrbit_hyperfinite orbitExhaustion; do
+            expected="'SolvableHyperfinite.$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            if ! grep -Fxq "$expected" "$RUNNER_TEMP/axioms.log"; then
+              echo "::error::Unexpected or missing axiom report for SolvableHyperfinite.$theorem"
+              exit 1
+            fi
+          done
